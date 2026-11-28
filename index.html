@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Home Clean Challenge</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-room="home">
+  <div id="backdrop"></div>
+  <main id="stage" class="at-home">
+    <div id="hud">
+      <div class="chip" id="timer">3:00</div>
+      <h1 id="room">Kitchen</h1>
+      <div class="chip" id="left"></div>
+    </div>
+
+    <div id="tip" role="status"></div>
+    <div id="items"></div>
+
+    <div id="bins">
+      <img class="bin" data-bin="wet" src="assets/bin-wet.webp" alt="Wet waste bin" draggable="false">
+      <img class="bin" data-bin="dry" src="assets/bin-dry.webp" alt="Dry waste bin" draggable="false">
+      <img class="bin" data-bin="sanitary" src="assets/bin-sanitary.webp" alt="Sanitary waste bin" draggable="false">
+      <img class="bin" data-bin="special" src="assets/bin-special.webp" alt="Special waste bin" draggable="false">
+    </div>
+
+    <section id="home" class="screen scenic">
+      <div class="card">
+        <div class="message">
+          <h1 class="title">Home Clean Challenge</h1>
+          <p>Sort the waste and clean the house!</p>
+          <div id="trophy" hidden>
+            <img src="assets/badge.webp" alt="">
+            <strong>You are a Super Hero!</strong>
+          </div>
+        </div>
+        <div class="buttons">
+          <button id="start" type="button">Play</button>
+          <button id="show-help" class="secondary" type="button">How to play</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="help" class="screen" hidden>
+      <div class="card menu">
+        <h2>How to play</h2>
+        <p id="rules"></p>
+        <ul class="guide">
+          <li>
+            <img src="assets/bin-wet.webp" alt="Green bin">
+            <div><strong>Wet waste</strong>Food scraps, peels, tea leaves</div>
+          </li>
+          <li>
+            <img src="assets/bin-dry.webp" alt="Blue bin">
+            <div><strong>Dry waste</strong>Paper, plastic, metal, packets</div>
+          </li>
+          <li>
+            <img src="assets/bin-sanitary.webp" alt="Red bin">
+            <div><strong>Sanitary waste</strong>Pads, diapers, bandages</div>
+          </li>
+          <li>
+            <img src="assets/bin-special.webp" alt="Black bin">
+            <div><strong>Special waste</strong>Phones, chargers, batteries, medicines</div>
+          </li>
+        </ul>
+        <div class="buttons">
+          <button id="help-back" class="secondary" type="button">Back</button>
+          <button id="help-play" type="button">Play</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="panel" class="screen" hidden>
+      <div class="card">
+        <div class="message">
+          <img id="badge" src="assets/badge.webp" alt="Super Hero badge" hidden>
+          <h2 id="panel-title"></h2>
+          <p id="panel-text"></p>
+        </div>
+        <div class="buttons">
+          <button id="to-home" class="secondary" type="button">Home</button>
+          <button id="play" type="button"></button>
+        </div>
+      </div>
+    </section>
+
+    <button id="sound" type="button"></button>
+  </main>
+  <script src="sound.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>

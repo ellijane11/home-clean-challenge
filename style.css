@@ -1,0 +1,283 @@
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body { height: 100%; overflow: hidden; background: #3b2f25; }
+
+body { font-family: "Trebuchet MS", "Segoe UI", sans-serif; color: #3b2f25; }
+
+/* Each room's backgrounds. They have spare height at the top for tall screens. */
+body { --tall: url("assets/kitchen.webp"); --wide: url("assets/kitchen-wide.webp"); }
+body[data-room="home"] { --tall: url("assets/home.webp"); --wide: url("assets/home-wide.webp"); }
+body[data-room="win"] { --tall: url("assets/win.webp"); --wide: url("assets/win-wide.webp"); }
+body[data-room="lose"] { --tall: url("assets/lose.webp"); --wide: url("assets/lose-wide.webp"); }
+body[data-room="bedroom"] { --tall: url("assets/bedroom.webp"); --wide: url("assets/bedroom-wide.webp"); }
+body[data-room="bathroom"] { --tall: url("assets/bathroom.webp"); --wide: url("assets/bathroom-wide.webp"); }
+
+/* A blurred copy of the room covers any part of the window the stage does not. */
+#backdrop {
+  position: fixed;
+  inset: -40px;
+  background: var(--tall) center bottom / cover;
+  filter: blur(18px) brightness(.8);
+}
+
+/* The stage has a fixed width and is scaled to the window. game.js sets its height. */
+#stage {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  width: 768px;
+  height: 1376px;
+  transform: translate(-50%, -50%) scale(var(--scale, 1));
+  background: var(--tall) center bottom / 768px 1800px no-repeat;
+  user-select: none;
+  -webkit-user-select: none;
+  overflow: hidden;
+}
+
+/* Item positions are measured from the bottom of the room. */
+#items {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 1376px;
+  pointer-events: none;
+}
+
+#hud {
+  position: absolute;
+  inset: 40px 32px auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+h1 { font-size: 52px; text-shadow: 0 0 8px #fff, 0 0 16px #fff, 0 0 24px #fff; }
+
+.chip {
+  min-width: 180px;
+  padding: 16px 20px;
+  border: 4px solid #3b2f25;
+  border-radius: 999px;
+  background: #fff;
+  font-size: 40px;
+  font-weight: bold;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+#timer.low { background: #d93636; color: #fff; }
+
+#tip {
+  position: absolute;
+  inset: 240px 40px auto;
+  padding: 20px 24px;
+  border-radius: 24px;
+  font-size: 34px;
+  font-weight: bold;
+  text-align: center;
+  color: #fff;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .2s;
+}
+
+#tip.show { opacity: 1; }
+#tip.good { background: #2f7d32; }
+#tip.bad { background: #b3261e; }
+
+.item {
+  position: absolute;
+  width: var(--width);
+  transform: translate(-50%, -50%);
+  filter: drop-shadow(0 6px 6px rgb(0 0 0 / .25));
+  cursor: grab;
+  pointer-events: auto;
+  touch-action: none;
+  transition: left .3s, top .3s, transform .3s, opacity .3s;
+  z-index: 2;
+}
+
+.item.dragging {
+  transition: none;
+  transform: translate(-50%, -50%) scale(1.15);
+  cursor: grabbing;
+  z-index: 3;
+}
+
+.item.binned {
+  transform: translate(-50%, -50%) scale(.1);
+  opacity: 0;
+  pointer-events: none;
+}
+
+#bins {
+  position: absolute;
+  inset: auto 8px 24px;
+  display: flex;
+  justify-content: space-between;
+}
+
+.bin { width: 184px; transition: transform .15s; }
+.bin.over { transform: translateY(-16px) scale(1.1); }
+.bin.shake { animation: shake .4s; }
+
+@keyframes shake {
+  25% { transform: translateX(-14px); }
+  75% { transform: translateX(14px); }
+}
+
+/* Home, how-to-play and result screens cover the room. */
+.screen {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  z-index: 4;
+}
+
+.screen[hidden], #trophy[hidden], button[hidden] { display: none; }
+
+#panel { background: rgb(40 28 18 / .55); }
+#help { background: rgb(40 28 18 / .25); }
+
+#stage:is(.at-home, .result) :is(#hud, #tip, #items, #bins) { visibility: hidden; }
+#stage:is(.at-home, .result) #sound { top: 12px; }
+
+.menu { width: 700px; }
+.title { font-size: 66px; line-height: 1.15; margin-bottom: 16px; color: #2f7d32; text-shadow: none; }
+
+#trophy { display: flex; align-items: center; justify-content: center; gap: 20px; margin-bottom: 28px; }
+#trophy img { height: 110px; }
+#trophy strong { font-size: 36px; }
+
+.guide { display: grid; gap: 20px; margin-bottom: 36px; list-style: none; text-align: left; }
+.guide li { display: flex; align-items: center; gap: 24px; }
+.guide img { width: 92px; }
+#help .card { padding-block: 36px; }
+.guide div { font-size: 32px; line-height: 1.35; }
+.guide strong { display: block; font-size: 38px; }
+
+.buttons { display: flex; flex-wrap: wrap; justify-content: center; gap: 24px; }
+#panel .card { padding-inline: 24px; }
+#panel .buttons button { padding-inline: 44px; }
+
+.card {
+  width: 620px;
+  padding: 56px 44px;
+  border: 6px solid #3b2f25;
+  border-radius: 40px;
+  background: #fff8ec;
+  text-align: center;
+}
+
+#badge { height: 180px; margin-bottom: 16px; }
+
+h2 { font-size: 54px; margin-bottom: 24px; }
+.card p { font-size: 36px; line-height: 1.4; margin-bottom: 40px; white-space: pre-line; }
+
+button {
+  padding: 22px 72px;
+  border: 0;
+  border-radius: 999px;
+  background: #2f7d32;
+  color: #fff;
+  font: bold 44px "Trebuchet MS", "Segoe UI", sans-serif;
+  cursor: pointer;
+}
+
+button.secondary { padding: 18px 48px; border: 4px solid #3b2f25; background: #fff; color: #3b2f25; }
+
+#sound {
+  position: absolute;
+  top: 135px;
+  right: 32px;
+  width: 84px;
+  height: 84px;
+  padding: 0;
+  border: 4px solid #3b2f25;
+  background: #fff;
+  font-size: 40px;
+  z-index: 5;
+}
+
+button:focus-visible { outline: 6px solid #f2b705; outline-offset: 4px; }
+
+/* Home and result screens keep the middle clear so the picture shows. */
+#panel.scenic { background: none; }
+
+.scenic .card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  height: 100%;
+  padding: 108px 0 56px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+
+.scenic .message {
+  width: 640px;
+  padding: 24px 28px;
+  border: 6px solid #3b2f25;
+  border-radius: 40px;
+  background: rgb(255 248 236 / .95);
+}
+
+.scenic .message p { margin-bottom: 0; }
+.scenic #trophy { margin: 20px 0 0; }
+.scenic #badge { height: 140px; margin-bottom: 8px; }
+.scenic .buttons button { box-shadow: 0 8px 18px rgb(0 0 0 / .3); }
+
+/* Wide layout for desktops and sideways phones. */
+.wide #backdrop { background-image: var(--wide); }
+.wide #stage { width: 1376px; background-image: var(--wide); background-size: 1376px 960px; }
+.wide #items { height: 768px; }
+
+.wide #hud { inset: 20px 32px auto; }
+.wide #tip { inset: 112px 300px auto; padding: 14px 24px; font-size: 30px; }
+.wide .item { width: calc(var(--width) * .8); }
+.wide #bins { inset: auto 0 14px; justify-content: center; gap: 56px; }
+.wide .bin { width: 150px; }
+.wide #sound { top: 112px; }
+.wide .menu { width: 900px; padding: 36px 44px; }
+.wide #help .menu { width: 1130px; }
+.wide .guide { grid-template-columns: 1fr 1fr; }
+
+/* On wide screens the menu sits beside the house, and results beside the child. */
+.wide #home { justify-items: end; }
+.wide #panel.scenic { justify-items: start; }
+
+.wide .scenic .card {
+  justify-content: center;
+  gap: 28px;
+  width: 500px;
+  height: auto;
+  margin: 0 32px;
+  padding: 32px 24px;
+  border: 6px solid #3b2f25;
+  border-radius: 40px;
+  background: rgb(255 248 236 / .95);
+}
+
+.wide .scenic .message { width: auto; padding: 0; border: 0; background: none; }
+.wide .scenic .card p { font-size: 32px; }
+.wide .scenic #badge { height: 170px; }
+.wide #stage:is(.at-home, .result) #sound { top: 20px; }
+/* The home menu is on the right, so the sound button moves left. */
+.wide #stage.at-home:has(#help[hidden]) #sound { right: auto; left: 32px; }
+.wide #trophy strong { font-size: 30px; white-space: nowrap; }
+.wide #trophy img { height: 90px; }
+
+@media (hover: hover) {
+  button:hover { background: #256628; }
+  button.secondary:hover, #sound:hover { background: #f3e9d8; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .item, .bin, #tip { transition: none; }
+  .bin.shake { animation: none; }
+}

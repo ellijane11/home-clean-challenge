@@ -1,0 +1,54 @@
+// Short tones made by the browser, so the game needs no sound files.
+const Sound = (() => {
+  const MUTE_KEY = "home-clean-muted";
+
+  // Each note: [pitch in Hz, start in seconds, length in seconds, wave shape]
+  const TUNES = {
+    tap: [[520, 0, 0.07]],
+    correct: [[660, 0, 0.1], [990, 0.09, 0.18]],
+    wrong: [[200, 0, 0.18, "square"], [140, 0.16, 0.3, "square"]],
+    tick: [[1100, 0, 0.05]],
+    room: [[523, 0.3, 0.14], [659, 0.43, 0.14], [784, 0.56, 0.3]],
+    win: [[523, 0.3, 0.14], [659, 0.44, 0.14], [784, 0.58, 0.14], [1047, 0.72, 0.22],
+          [784, 0.96, 0.12], [1047, 1.1, 0.55]],
+    timeUp: [[392, 0.1, 0.22], [330, 0.34, 0.22], [262, 0.58, 0.5]],
+  };
+
+  let context;
+  let muted = false;
+  // Some browsers block storage.
+  try { muted = localStorage.getItem(MUTE_KEY) === "yes"; } catch {}
+
+  /** Browsers only allow sound after a tap or click, so call this from one. */
+  function unlock() {
+    const AudioContext = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContext) return;
+    context ??= new AudioContext();
+    if (context.state === "suspended") context.resume();
+  }
+
+  function play(name) {
+    if (muted || !context) return;
+    for (const [pitch, start, length, shape = "triangle"] of TUNES[name]) {
+      const tone = context.createOscillator();
+      const volume = context.createGain();
+      const from = context.currentTime + start;
+      tone.type = shape;
+      tone.frequency.value = pitch;
+      // Fade in and out to avoid clicks.
+      volume.gain.setValueAtTime(0.0001, from);
+      volume.gain.exponentialRampToValueAtTime(shape === "square" ? 0.08 : 0.2, from + 0.015);
+      volume.gain.exponentialRampToValueAtTime(0.0001, from + length);
+      tone.connect(volume).connect(context.destination);
+      tone.start(from);
+      tone.stop(from + length);
+    }
+  }
+
+  function toggle() {
+    muted = !muted;
+    try { localStorage.setItem(MUTE_KEY, muted ? "yes" : "no"); } catch {}
+  }
+
+  return { unlock, play, toggle, isMuted: () => muted };
+})();
