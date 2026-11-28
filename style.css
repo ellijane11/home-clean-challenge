@@ -347,8 +347,23 @@ body[data-room="bathroom"] { --tone: sepia(.06) saturate(.82); }
 }
 
 #puppy:hover { background: none; }
-#puppy img { display: block; width: 100%; filter: drop-shadow(0 10px 6px rgb(55 32 12 / .35)); }
-#puppy.backwards img { transform: scaleX(-1); }
+#puppy img {
+  display: block;
+  width: 100%;
+  margin: 0 auto;
+  filter: var(--tone, saturate(1)) drop-shadow(0 10px 6px rgb(55 32 12 / .4));
+}
+
+#puppy.mirrored img { transform: scaleX(-1); }
+#puppy[data-pose="sniff"] img { width: 86%; }
+#puppy[data-pose="sad"] img { width: 72%; }
+#puppy[data-pose="run"] img { animation: trot .24s ease-in-out infinite alternate; }
+
+/* translate and rotate leave the mirroring alone. */
+@keyframes trot {
+  from { translate: 0 0; rotate: -3deg; }
+  to { translate: 0 -14px; rotate: 3deg; }
+}
 
 #puppy b {
   position: absolute;
@@ -574,5 +589,5 @@ button.room-card.clean { border-color: #5cbc45; background: #e9f9df; cursor: def
 
 @media (prefers-reduced-motion: reduce) {
   .item, .bin, #hero, .mess { transition: none; }
-  .bin.shake, #hero img, .smell svg, .fly i, .progress { animation: none !important; }
+  .bin.shake, #hero img, #puppy img, .smell svg, .fly i, .progress { animation: none !important; }
 }
