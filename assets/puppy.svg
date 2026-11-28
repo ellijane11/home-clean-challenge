@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 200">
+  <style>
+    .tail { transform-origin: 52px 112px; animation: wag .25s ease-in-out infinite alternate; }
+    .a { transform-origin: 80px 140px; animation: step .22s ease-in-out infinite alternate; }
+    .b { transform-origin: 140px 140px; animation: step .22s ease-in-out infinite alternate-reverse; }
+    @keyframes wag { from { transform: rotate(-18deg); } to { transform: rotate(20deg); } }
+    @keyframes step { from { transform: rotate(-16deg); } to { transform: rotate(16deg); } }
+  </style>
+  <g stroke="#4a2f1d" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <path class="tail" d="M56 116C30 108 18 84 24 64c16 6 36 24 44 40z" fill="#d89a55"/>
+    <g fill="#c4843f">
+      <path class="b" d="M74 132l-8 42q0 12 18 10l12-44z"/>
+      <path class="a" d="M142 132l4 44q4 12 20 6l-4-46z"/>
+    </g>
+    <ellipse cx="108" cy="124" rx="66" ry="42" fill="#d89a55"/>
+    <path d="M70 146q38 24 82 0-12 24-42 22t-40-22z" fill="#f6dcb4" stroke="none"/>
+    <g fill="#d89a55">
+      <path class="a" d="M92 144l-4 36q2 12 20 8l8-42z"/>
+      <path class="b" d="M156 138l14 38q8 10 20 0l-14-44z"/>
+    </g>
+    <path d="M132 100q34 18 62-2" fill="none" stroke="#d93636" stroke-width="12"/>
+    <circle cx="164" cy="68" r="46" fill="#e3a862"/>
+    <ellipse cx="190" cy="82" rx="30" ry="22" fill="#f6dcb4"/>
+    <path d="M130 36c-30 4-34 44-18 62 18 4 30-18 32-44z" fill="#9c5f2c"/>
+    <path d="M186 28c22-4 34 18 28 38-14 0-26-14-32-30z" fill="#9c5f2c"/>
+    <path d="M188 96q6 24 20 6l-4-10z" fill="#f2737f" stroke-width="4"/>
+    <path d="M192 90q10 10 24-2" fill="none" stroke-width="4"/>
+    <ellipse cx="212" cy="74" rx="11" ry="8" fill="#3b2417"/>
+  </g>
+  <circle cx="170" cy="60" r="8" fill="#2a1a10"/>
+  <circle cx="173" cy="57" r="3" fill="#fff"/>
+  <circle cx="124" cy="190" r="0"/>
+</svg>

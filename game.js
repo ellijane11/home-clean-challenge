@@ -9,17 +9,17 @@ const ROOMS = [
     id: "kitchen",
     name: "Kitchen",
     items: [
-      { img: "banana-peel", name: "Banana peel", bin: "wet", x: 150, y: 735, wx: 120, wy: 535, width: 190,
+      { img: "banana-peel", name: "Banana peel", bin: "wet", x: 150, y: 735, wx: 120, wy: 535, width: 180,
         tip: "Fruit peels rot, so they are wet waste." },
-      { img: "milk-carton", name: "Milk carton", bin: "dry", x: 390, y: 705, wx: 540, wy: 455, width: 140,
+      { img: "milk-carton", name: "Milk carton", bin: "dry", x: 390, y: 705, wx: 540, wy: 455, width: 125,
         tip: "An empty carton is packaging, so it is dry waste." },
-      { img: "vegetable-scraps", name: "Vegetable scraps", bin: "wet", x: 620, y: 735, wx: 870, wy: 470, width: 190,
+      { img: "vegetable-scraps", name: "Vegetable scraps", bin: "wet", x: 620, y: 735, wx: 870, wy: 470, width: 180,
         tip: "Vegetable scraps can become compost: wet waste." },
-      { img: "tin-can", name: "Tin can", bin: "dry", x: 130, y: 960, wx: 1255, wy: 515, width: 115,
+      { img: "tin-can", name: "Tin can", bin: "dry", x: 130, y: 960, wx: 1255, wy: 515, width: 100,
         tip: "Metal can be recycled, so it is dry waste." },
-      { img: "tea-leaves", name: "Used tea leaves", bin: "wet", x: 385, y: 1000, wx: 240, wy: 700, width: 180,
+      { img: "tea-leaves", name: "Used tea leaves", bin: "wet", x: 385, y: 1000, wx: 240, wy: 700, width: 165,
         tip: "Used tea leaves rot, so they are wet waste." },
-      { img: "leftover-food", name: "Leftover food", bin: "wet", x: 625, y: 975, wx: 1160, wy: 705, width: 170,
+      { img: "leftover-food", name: "Leftover food", bin: "wet", x: 625, y: 975, wx: 1160, wy: 705, width: 155,
         tip: "Leftover food is wet waste." },
     ],
   },
@@ -27,19 +27,19 @@ const ROOMS = [
     id: "bedroom",
     name: "Bedroom",
     items: [
-      { img: "tv-remote", name: "TV remote", bin: "special", x: 100, y: 800, wx: 350, wy: 470, width: 100,
+      { img: "tv-remote", name: "TV remote", bin: "special", x: 100, y: 800, wx: 350, wy: 470, width: 90,
         tip: "A remote is e-waste, so it is special waste." },
-      { img: "earphones", name: "Broken earphones", bin: "special", x: 265, y: 850, wx: 530, wy: 475, width: 165,
+      { img: "earphones", name: "Broken earphones", bin: "special", x: 265, y: 850, wx: 530, wy: 475, width: 155,
         tip: "Earphones are e-waste, so they are special waste." },
-      { img: "old-phone", name: "Old phone", bin: "special", x: 405, y: 665, wx: 705, wy: 420, width: 80,
+      { img: "old-phone", name: "Old phone", bin: "special", x: 405, y: 665, wx: 705, wy: 420, width: 70,
         tip: "Old phones are e-waste, so they are special waste." },
-      { img: "charger", name: "Phone charger", bin: "special", x: 645, y: 660, wx: 905, wy: 435, width: 160,
+      { img: "charger", name: "Phone charger", bin: "special", x: 645, y: 660, wx: 905, wy: 435, width: 145,
         tip: "Chargers are e-waste, so they are special waste." },
-      { img: "crumpled-paper", name: "Crumpled paper", bin: "dry", x: 610, y: 985, wx: 200, wy: 685, width: 135,
+      { img: "crumpled-paper", name: "Crumpled paper", bin: "dry", x: 610, y: 985, wx: 200, wy: 685, width: 125,
         tip: "Clean paper can be recycled: dry waste." },
-      { img: "chips-wrapper", name: "Chips packet", bin: "dry", x: 160, y: 1010, wx: 1170, wy: 690, width: 220,
+      { img: "chips-wrapper", name: "Chips packet", bin: "dry", x: 160, y: 1010, wx: 1170, wy: 690, width: 205,
         tip: "An empty packet is packaging, so it is dry waste." },
-      { img: "apple-core", name: "Apple core", bin: "wet", x: 405, y: 975, wx: 1270, wy: 530, width: 100,
+      { img: "apple-core", name: "Apple core", bin: "wet", x: 405, y: 975, wx: 1270, wy: 530, width: 90,
         tip: "An apple core rots, so it is wet waste." },
     ],
   },
@@ -47,35 +47,58 @@ const ROOMS = [
     id: "bathroom",
     name: "Bathroom",
     items: [
-      { img: "shampoo-bottle", name: "Shampoo bottle", bin: "dry", x: 395, y: 505, wx: 690, wy: 305, width: 75,
+      { img: "shampoo-bottle", name: "Shampoo bottle", bin: "dry", x: 395, y: 505, wx: 690, wy: 305, width: 65,
         tip: "An empty plastic bottle can be recycled: dry waste." },
-      { img: "bandage", name: "Used bandage", bin: "sanitary", x: 290, y: 690, wx: 1285, wy: 555, width: 140,
+      { img: "bandage", name: "Used bandage", bin: "sanitary", x: 290, y: 690, wx: 1285, wy: 555, width: 125,
         tip: "A used bandage is sanitary waste." },
-      { img: "toothpaste-box", name: "Toothpaste box", bin: "dry", x: 630, y: 975, wx: 965, wy: 415, width: 85,
+      { img: "toothpaste-box", name: "Toothpaste box", bin: "dry", x: 630, y: 975, wx: 965, wy: 415, width: 75,
         tip: "A cardboard box can be recycled: dry waste." },
-      { img: "sanitary-pad", name: "Wrapped sanitary pad", bin: "sanitary", x: 140, y: 1005, wx: 190, wy: 665, width: 180,
+      { img: "sanitary-pad", name: "Wrapped sanitary pad", bin: "sanitary", x: 140, y: 1005, wx: 190, wy: 665, width: 165,
         tip: "Sanitary pads are sanitary waste." },
-      { img: "diaper", name: "Used diaper", bin: "sanitary", x: 385, y: 1020, wx: 1165, wy: 690, width: 180,
+      { img: "diaper", name: "Used diaper", bin: "sanitary", x: 385, y: 1020, wx: 1165, wy: 690, width: 165,
         tip: "Diapers are sanitary waste." },
     ],
   },
 ];
 
+// Floor places where the puppy can leave rubbish, for each layout.
+const PUPPY_SPOTS = [
+  { x: 110, y: 920, wx: 150, wy: 610 },
+  { x: 270, y: 935, wx: 265, wy: 655 },
+  { x: 505, y: 905, wx: 100, wy: 700 },
+  { x: 665, y: 880, wx: 1130, wy: 605 },
+  { x: 290, y: 1040, wx: 1290, wy: 640 },
+  { x: 520, y: 1035, wx: 1105, wy: 700 },
+];
+// What the puppy carries in.
+const PUPPY_RUBBISH = ["banana-peel", "apple-core", "crumpled-paper", "tin-can", "milk-carton", "chips-wrapper"];
+
 const TIME_LIMIT = SECONDS_PER_ROOM * ROOMS.length;
 const BADGE_KEY = "home-clean-super-hero";
 const BIN_NAMES = { wet: "Wet", dry: "Dry", sanitary: "Sanitary", special: "Special" };
 
+const CHEERS = ["Yay!", "Great!", "Awesome!", "Super!"];
+const GROANS = ["Oh no!", "Oops!", "Uh-oh!"];
+
 const $ = (id) => document.getElementById(id);
 const stage = $("stage");
 const bins = [...document.querySelectorAll(".bin")];
+const pick = (list) => list[Math.floor(Math.random() * list.length)];
 
-let roomIndex, timeLeft, remaining, mistakes, endsAt, ticker, tipTimer;
+// house holds this game's rubbish: one list of items for each room.
+let house, roomIndex, timeLeft, mistakes, endsAt, lastTick, lastUpdate, ticker, pending;
 let playing = false;
-let afterPanel = startGame; // what the panel's button does next
-let lastTick; // the last second that made a ticking sound
 
 // Size of the room in the layout being shown.
 let wide, roomWidth, roomHeight;
+
+const itemsLeft = (index) => house[index].filter((item) => !item.done).length;
+const cleanShare = (items) => items.filter((item) => item.done).length / items.length;
+const percent = (share) => Math.floor(share * 100);
+const clockText = (seconds) => {
+  const whole = Math.ceil(seconds);
+  return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, "0")}`;
+};
 
 /** Moves an item back to its spot in the current layout. */
 function resetItem(el, item) {
@@ -87,6 +110,7 @@ function resetItem(el, item) {
 /** Picks the tall or wide layout and makes it fill as much of the window as it can. */
 function fit() {
   const { clientWidth, clientHeight } = document.documentElement;
+  const wasWide = wide;
   wide = clientWidth > clientHeight;
   // The stage may grow upwards, as far as the background pictures reach.
   let maxHeight;
@@ -96,6 +120,8 @@ function fit() {
   stage.style.height = `${Math.min(maxHeight, clientHeight / scale)}px`;
   stage.style.setProperty("--scale", scale);
   document.querySelectorAll(".item").forEach((el) => resetItem(el, el.item));
+  Effects.reposition();
+  if (wide !== wasWide) Puppy.remove();
 }
 addEventListener("resize", fit);
 fit();
@@ -117,36 +143,41 @@ function binAt(event) {
   });
 }
 
-function showTip(text, kind) {
-  const tip = $("tip");
-  tip.textContent = text;
-  tip.className = `show ${kind}`;
-  clearTimeout(tipTimer);
-  tipTimer = setTimeout(() => tip.classList.remove("show"), 2500);
+function setBar(id, share, label) {
+  const bar = $(id);
+  bar.querySelector("i").style.width = `${percent(share)}%`;
+  bar.querySelector("span").textContent = label;
+  bar.setAttribute("aria-valuenow", percent(share));
 }
 
 function updateHud() {
-  const seconds = Math.ceil(timeLeft);
-  $("timer").textContent = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
-  $("timer").classList.toggle("low", seconds <= 10);
-  $("left").textContent = `${remaining} left`;
+  $("timer").textContent = clockText(timeLeft);
+  $("timer").classList.toggle("low", timeLeft <= 10);
+  const share = cleanShare(house[roomIndex]);
+  $("left").textContent = `${itemsLeft(roomIndex)} left`;
+  setBar("room-progress", share, `${percent(share)}% clean`);
+  // The room looks dingy until it is tidied.
+  $("grime").style.opacity = 1 - share;
 }
 
 function tick() {
-  timeLeft = Math.max(0, (endsAt - Date.now()) / 1000);
-  updateHud();
+  const now = Date.now();
+  timeLeft = Math.max(0, (endsAt - now) / 1000);
+  $("timer").textContent = clockText(timeLeft);
+  $("timer").classList.toggle("low", timeLeft <= 10);
   if (timeLeft === 0) return timeUp();
   const second = Math.ceil(timeLeft);
   if (second <= 10 && second !== lastTick) Sound.play("tick");
   lastTick = second;
+  Puppy.update(Math.min(0.5, (now - lastUpdate) / 1000));
+  lastUpdate = now;
 }
 
 function makeItem(item) {
-  const el = document.createElement("img");
+  const el = document.createElement("div");
   el.className = "item";
-  el.src = `assets/${item.img}.webp`;
-  el.alt = item.name;
-  el.draggable = false;
+  el.dataset.name = item.name;
+  el.innerHTML = `<img src="assets/${item.img}.webp" alt="${item.name}" draggable="false">`;
   el.style.setProperty("--width", `${item.width}px`);
   el.item = item;
 
@@ -163,7 +194,6 @@ function makeItem(item) {
     el.classList.add("dragging");
     const p = toRoom(event);
     place(p.x, p.y);
-    showTip(item.name, "good");
   });
 
   el.addEventListener("pointermove", (event) => {
@@ -184,20 +214,26 @@ function makeItem(item) {
     if (target.dataset.bin === item.bin) {
       el.classList.remove("dragging");
       el.classList.add("binned");
-      remaining -= 1;
-      showTip(`Correct! ${BIN_NAMES[item.bin]} waste.`, "good");
-      updateHud();
+      item.done = true;
+      Effects.clearMess(item);
+      Effects.sparkle(wide ? item.wx : item.x, wide ? item.wy : item.y, 7, 80);
       Sound.play("correct");
-      if (remaining === 0) roomCleared();
+      updateHud();
+      if (itemsLeft(roomIndex) === 0) return roomCleared();
+      const cheer = pick(CHEERS);
+      Effects.hero("happy", `${cheer} ${BIN_NAMES[item.bin]} waste!`, 1800);
+      Sound.say(cheer);
     } else {
       mistakes += 1;
-      Sound.play("wrong");
       endsAt -= PENALTY * 1000;
       target.classList.remove("shake");
       void target.offsetWidth; // restarts the animation
       target.classList.add("shake");
       resetItem(el, item);
-      showTip(`-${PENALTY} seconds. ${item.tip}`, "bad");
+      const groan = pick(GROANS);
+      Sound.play("wrong");
+      Sound.say(groan);
+      Effects.hero("sad", `${groan} ${item.tip} (-${PENALTY}s)`, 3200);
       tick();
     }
   });
@@ -206,46 +242,60 @@ function makeItem(item) {
   return el;
 }
 
-/** Shows a room and starts its clock from the time that is left. */
-function enterRoom(index) {
-  roomIndex = index;
-  const room = ROOMS[index];
-  document.body.dataset.room = room.id;
-  $("room").textContent = room.name;
-  remaining = room.items.length;
-  $("items").replaceChildren(...room.items.map(makeItem));
-  $("panel").hidden = true;
-  stage.classList.remove("result");
-  clearTimeout(tipTimer);
-  $("tip").className = "";
-  endsAt = Date.now() + timeLeft * 1000;
-  playing = true;
-  updateHud();
-  ticker = setInterval(tick, 200);
+function addToRoom(item) {
+  $("items").append(makeItem(item));
+  Effects.addMess(item);
 }
 
-/** Switches between the home screen, the how-to-play screen and the rooms. */
+// What the puppy needs to know about the room it visits.
+Puppy.setHost({
+  /** A floor spot far from the rubbish already there. */
+  nextSpot() {
+    const room = house[roomIndex].filter((item) => !item.done);
+    const space = (spot) => Math.min(Infinity, ...room.map((item) =>
+      wide ? Math.hypot(item.wx - spot.wx, item.wy - spot.wy)
+           : Math.hypot(item.x - spot.x, item.y - spot.y)));
+    const spot = pick([...PUPPY_SPOTS].sort((a, b) => space(b) - space(a)).slice(0, 2));
+    return { x: wide ? spot.wx : spot.x, y: wide ? spot.wy : spot.y, place: spot };
+  },
+  drop({ place }) {
+    // Prefer rubbish that is not already in the room.
+    const here = house[roomIndex].map((item) => item.img);
+    const fresh = PUPPY_RUBBISH.filter((img) => !here.includes(img));
+    const name = pick(fresh.length ? fresh : PUPPY_RUBBISH);
+    const kind = ROOMS.flatMap((room) => room.items).find((item) => item.img === name);
+    const item = { ...kind, ...place, width: kind.width * 0.85, done: false };
+    house[roomIndex].push(item);
+    addToRoom(item);
+    Sound.play("bark");
+    updateHud();
+    const bar = $("room-progress");
+    bar.classList.remove("setback");
+    void bar.offsetWidth; // restarts the animation
+    bar.classList.add("setback");
+  },
+  arrived() {
+    Sound.play("bark");
+    Sound.say("Uh-oh!");
+    Effects.hero("sad", "A naughty puppy! Tap it to shoo it away!", 3000);
+  },
+  shooed() {
+    Sound.play("yelp");
+    Sound.say("Shoo!");
+    Effects.hero("happy", "Shoo! Off you go, puppy!", 1800);
+  },
+});
+
+/** Shows one screen: "home", "help", "rooms", "game" or "result". */
 function showScreen(name) {
+  clearTimeout(pending);
   $("home").hidden = name !== "home";
   $("help").hidden = name !== "help";
-  $("panel").hidden = true;
-  stage.classList.toggle("at-home", name !== "game");
-  stage.classList.remove("result");
-}
-
-function showHome() {
-  stopClock();
-  $("items").replaceChildren();
-  document.body.dataset.room = "home";
-  $("trophy").hidden = !hasBadge();
-  showScreen("home");
-}
-
-function startGame() {
-  showScreen("game");
-  timeLeft = TIME_LIMIT;
-  mistakes = 0;
-  enterRoom(0);
+  $("rooms").hidden = name !== "rooms";
+  $("panel").hidden = name !== "result";
+  stage.classList.toggle("at-home", ["home", "help", "rooms"].includes(name));
+  stage.classList.toggle("result", name === "result");
+  $("to-rooms").disabled = false;
 }
 
 function stopClock() {
@@ -253,37 +303,112 @@ function stopClock() {
   clearInterval(ticker);
 }
 
-/** scene is "win" or "lose" for a final result, and left out between rooms. */
-function showPanel(title, text, button, next, scene) {
-  $("panel").classList.toggle("scenic", Boolean(scene));
-  stage.classList.toggle("result", Boolean(scene));
-  if (scene) document.body.dataset.room = scene;
-  $("panel-title").textContent = title;
-  $("panel-text").textContent = text;
-  $("play").textContent = button;
-  $("badge").hidden = true;
-  $("to-home").hidden = !scene;
-  afterPanel = next;
-  $("panel").hidden = false;
+/** Stops play and clears away everything in the room. */
+function leaveRoom() {
+  stopClock();
+  Puppy.remove();
+  Effects.reset();
+  $("items").replaceChildren();
+}
+
+function showHome() {
+  leaveRoom();
+  document.body.dataset.room = "home";
+  $("trophy").hidden = !hasBadge();
+  showScreen("home");
+}
+
+function startGame() {
+  leaveRoom();
+  house = ROOMS.map((room) => room.items.map((item) => ({ ...item, done: false })));
+  timeLeft = TIME_LIMIT;
+  mistakes = 0;
+  Puppy.newGame();
+  showRooms("Which room will you clean first?");
+}
+
+function makeRoomCard(room, index) {
+  const left = itemsLeft(index);
+  const card = document.createElement("button");
+  card.type = "button";
+  card.className = left ? "room-card" : "room-card clean";
+  card.disabled = !left;
+  card.innerHTML =
+    `<img src="assets/${room.id}-wide.webp" alt="">` +
+    `<span><strong>${room.name}</strong>` +
+    `<small>${left ? `${left} items to clean` : "✨ Sparkling clean"}</small>` +
+    `<span class="mini"><i style="width: ${percent(cleanShare(house[index]))}%"></i></span></span>`;
+  card.addEventListener("click", () => {
+    Sound.unlock();
+    Sound.play("tap");
+    enterRoom(index);
+  });
+  return card;
+}
+
+/** The room menu. The clock waits while the player chooses. */
+function showRooms(note) {
+  leaveRoom();
+  document.body.dataset.room = "home";
+  const share = cleanShare(house.flat());
+  $("rooms-time").textContent = clockText(timeLeft);
+  $("rooms-note").textContent = note;
+  setBar("house-progress", share, `House ${percent(share)}% clean`);
+  $("room-list").replaceChildren(...ROOMS.map(makeRoomCard));
+  showScreen("rooms");
+}
+
+/** Shows a room and starts its clock from the time that is left. */
+function enterRoom(index) {
+  leaveRoom();
+  roomIndex = index;
+  const room = ROOMS[index];
+  showScreen("game");
+  document.body.dataset.room = room.id;
+  $("room").textContent = room.name;
+  house[index].filter((item) => !item.done).forEach(addToRoom);
+  Puppy.enterRoom();
+  lastUpdate = Date.now();
+  endsAt = lastUpdate + timeLeft * 1000;
+  playing = true;
+  updateHud();
+  ticker = setInterval(tick, 100);
+  Effects.hero("happy", `Let's clean the ${room.name.toLowerCase()}!`, 1800);
 }
 
 function roomCleared() {
-  stopClock(); // the clock pauses between rooms
-  const room = ROOMS[roomIndex];
-  const next = ROOMS[roomIndex + 1];
-  if (next) {
-    Sound.play("room");
-    showPanel(`${room.name} clean!`,
-      `Time left: ${Math.ceil(timeLeft)} seconds\nNext: the ${next.name.toLowerCase()}`,
-      "Next room", () => enterRoom(roomIndex + 1));
-  } else {
-    saveBadge();
-    Sound.play("win");
-    showPanel("Super Hero!",
-      `You cleaned the whole house.\nTime used: ${Math.round(TIME_LIMIT - timeLeft)} seconds\nMistakes: ${mistakes}`,
-      "Play again", startGame, "win");
-    $("badge").hidden = false;
-  }
+  stopClock();
+  Puppy.remove();
+  $("to-rooms").disabled = true;
+  const { name } = ROOMS[roomIndex];
+  const finished = ROOMS.every((room, index) => itemsLeft(index) === 0);
+  Effects.celebrate();
+  Effects.hero("happy", `Wow! The ${name.toLowerCase()} is sparkling!`, 2600);
+  Sound.play(finished ? "win" : "room");
+  Sound.say("Hooray!");
+  pending = setTimeout(
+    () => (finished ? win() : showRooms(`${name} clean! Choose the next room.`)), 2600);
+}
+
+function showResult(scene, title, text) {
+  leaveRoom();
+  showScreen("result");
+  document.body.dataset.room = scene;
+  $("panel-title").textContent = title;
+  $("panel-text").textContent = text;
+  $("badge").hidden = scene !== "win";
+}
+
+function win() {
+  saveBadge();
+  showResult("win", "Super Hero!",
+    `You cleaned the whole house.\nTime used: ${Math.round(TIME_LIMIT - timeLeft)} seconds\nMistakes: ${mistakes}`);
+}
+
+function timeUp() {
+  const share = cleanShare(house.flat());
+  Sound.play("timeUp");
+  showResult("lose", "Time's up!", `House: ${percent(share)}% clean\nMistakes: ${mistakes}`);
 }
 
 // The badge is remembered on this device. Some browsers block storage.
@@ -295,17 +420,9 @@ function hasBadge() {
   try { return localStorage.getItem(BADGE_KEY) === "yes"; } catch { return false; }
 }
 
-function timeUp() {
-  stopClock();
-  Sound.play("timeUp");
-  showPanel("Time's up!",
-    `Room: ${ROOMS[roomIndex].name}\nItems left: ${remaining}\nMistakes: ${mistakes}`,
-    "Try again", startGame, "lose");
-}
-
 $("rules").textContent =
-  `Drag each item into the right bin. Clean ${ROOMS.length} rooms in ` +
-  `${TIME_LIMIT / 60} minutes. A wrong bin costs ${PENALTY} seconds.`;
+  `Pick a room and drag each item into the right bin. Clean ${ROOMS.length} rooms in ` +
+  `${TIME_LIMIT / 60} minutes. A wrong bin costs ${PENALTY} seconds. Tap the puppy to shoo it away!`;
 
 function updateSoundButton() {
   const muted = Sound.isMuted();
@@ -326,8 +443,10 @@ onTap("start", startGame);
 onTap("help-play", startGame);
 onTap("show-help", () => showScreen("help"));
 onTap("help-back", () => showScreen("home"));
-onTap("play", () => afterPanel());
+onTap("play", startGame);
 onTap("to-home", showHome);
+onTap("quit", showHome);
+onTap("to-rooms", () => showRooms("The clock is paused. Choose a room."));
 onTap("sound", () => { Sound.toggle(); updateSoundButton(); });
 
 updateSoundButton();

@@ -8,6 +8,8 @@ const Sound = (() => {
     correct: [[660, 0, 0.1], [990, 0.09, 0.18]],
     wrong: [[200, 0, 0.18, "square"], [140, 0.16, 0.3, "square"]],
     tick: [[1100, 0, 0.05]],
+    bark: [[430, 0, 0.07, "square"], [330, 0.1, 0.1, "square"]],
+    yelp: [[880, 0, 0.08], [1250, 0.07, 0.1], [700, 0.17, 0.14]],
     room: [[523, 0.3, 0.14], [659, 0.43, 0.14], [784, 0.56, 0.3]],
     win: [[523, 0.3, 0.14], [659, 0.44, 0.14], [784, 0.58, 0.14], [1047, 0.72, 0.22],
           [784, 0.96, 0.12], [1047, 1.1, 0.55]],
@@ -45,10 +47,23 @@ const Sound = (() => {
     }
   }
 
+  /** Says a short word in a high, child-like voice, where the browser can speak. */
+  function say(words) {
+    const speech = window.speechSynthesis;
+    if (muted || !speech) return;
+    speech.cancel();
+    const line = new SpeechSynthesisUtterance(words);
+    line.lang = "en-US";
+    line.pitch = 1.7;
+    line.rate = 1.1;
+    speech.speak(line);
+  }
+
   function toggle() {
     muted = !muted;
+    window.speechSynthesis?.cancel();
     try { localStorage.setItem(MUTE_KEY, muted ? "yes" : "no"); } catch {}
   }
 
-  return { unlock, play, toggle, isMuted: () => muted };
+  return { unlock, play, say, toggle, isMuted: () => muted };
 })();

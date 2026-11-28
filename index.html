@@ -9,14 +9,24 @@
 <body data-room="home">
   <div id="backdrop"></div>
   <main id="stage" class="at-home">
+    <div id="grime"></div>
     <div id="hud">
       <div class="chip" id="timer">3:00</div>
       <h1 id="room">Kitchen</h1>
       <div class="chip" id="left"></div>
     </div>
 
-    <div id="tip" role="status"></div>
+    <div id="bar-row">
+      <button id="to-rooms" class="secondary" type="button">Rooms</button>
+      <div class="progress" id="room-progress" role="progressbar" aria-label="Room cleaned"
+           aria-valuemin="0" aria-valuemax="100"><i></i><span></span></div>
+    </div>
+
     <div id="items"></div>
+    <div id="hero" role="status">
+      <img id="hero-face" src="assets/hero-happy.webp" alt="">
+      <p id="hero-text"></p>
+    </div>
 
     <div id="bins">
       <img class="bin" data-bin="wet" src="assets/bin-wet.webp" alt="Wet waste bin" draggable="false">
@@ -71,6 +81,20 @@
       </div>
     </section>
 
+    <section id="rooms" class="screen" hidden>
+      <div class="card menu">
+        <h2>Choose a room</h2>
+        <div class="status">
+          <div class="chip" id="rooms-time"></div>
+          <div class="progress" id="house-progress" role="progressbar" aria-label="House cleaned"
+               aria-valuemin="0" aria-valuemax="100"><i></i><span></span></div>
+        </div>
+        <p id="rooms-note"></p>
+        <div id="room-list"></div>
+        <button id="quit" class="secondary" type="button">Quit</button>
+      </div>
+    </section>
+
     <section id="panel" class="screen" hidden>
       <div class="card">
         <div class="message">
@@ -88,6 +112,8 @@
     <button id="sound" type="button"></button>
   </main>
   <script src="sound.js"></script>
+  <script src="effects.js"></script>
+  <script src="puppy.js"></script>
   <script src="game.js"></script>
 </body>
 </html>
