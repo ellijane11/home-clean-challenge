@@ -85,11 +85,53 @@ const Effects = (() => {
     heroTimer = setTimeout(() => box.classList.remove("show"), duration);
   }
 
+  const COLOURS = ["#ff4d6d", "#ffb703", "#3ec46d", "#3a86ff", "#9b5de5", "#ff7b00"];
+  let counter;
+
+  /** Starts or stops confetti falling over the whole screen. */
+  function confetti(on) {
+    const layer = $("confetti");
+    layer.replaceChildren();
+    if (!on) return;
+    layer.style.setProperty("--fall", `${stage.offsetHeight + 80}px`);
+    for (let i = 0; i < 110; i++) {
+      const piece = document.createElement("i");
+      const size = 12 + Math.random() * 16;
+      const time = 2.8 + Math.random() * 2.6;
+      piece.style.cssText =
+        `left: ${Math.random() * 100}%; width: ${size}px; ` +
+        `height: ${size * (Math.random() < 0.3 ? 1 : 1.8)}px; background: ${COLOURS[i % COLOURS.length]}; ` +
+        `border-radius: ${Math.random() < 0.25 ? "50%" : "3px"}; animation-duration: ${time}s; ` +
+        // The first third are already on their way down, for an opening burst.
+        `animation-delay: ${i % 3 ? Math.random() * 3 : -Math.random() * time * 0.5}s; ` +
+        `--drift: ${(Math.random() - 0.5) * 240}px; --turn: ${360 + Math.random() * 900}deg;`;
+      layer.append(piece);
+    }
+  }
+
+  /** Counts a score up from zero, then calls done. */
+  function countUp(el, target, done) {
+    clearInterval(counter);
+    const started = Date.now();
+    const show = (value) => { el.textContent = `\u2605 ${value}`; };
+    show(0);
+    counter = setInterval(() => {
+      const share = Math.min(1, (Date.now() - started) / 1500);
+      show(Math.round(target * (1 - (1 - share) ** 3))); // slows down at the end
+      if (share === 1) {
+        clearInterval(counter);
+        done?.();
+      }
+    }, 40);
+  }
+
   function reset() {
+    clearInterval(counter);
     messByItem.clear();
     clearTimeout(heroTimer);
     $("hero").className = "";
   }
 
-  return { addMess, clearMess, reposition, sparkle, points, celebrate, hero, reset };
+  return { addMess, clearMess, reposition, sparkle, points, celebrate, hero,
+           confetti, countUp, reset };
 })();

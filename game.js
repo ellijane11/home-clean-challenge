@@ -326,6 +326,8 @@ function showScreen(name) {
   stage.classList.toggle("at-home", ["home", "help", "rooms"].includes(name));
   stage.classList.toggle("result", name === "result");
   $("to-rooms").disabled = false;
+  stage.classList.toggle("credited", name === "home"); // shows the logos
+  Effects.confetti(false);
 }
 
 function stopClock() {
@@ -345,6 +347,8 @@ function showHome() {
   leaveRoom();
   document.body.dataset.room = "home";
   $("trophy").hidden = !hasBadge();
+  $("home-best").hidden = !getBest();
+  $("home-best").textContent = `\u{1F3C6} Best score so far: ${getBest()}`;
   showScreen("home");
 }
 
@@ -423,7 +427,21 @@ function roomCleared() {
     () => (finished ? win() : showRooms(`${name} clean! Choose the next room.`)), 2600);
 }
 
-/** Lists where the points came from and remembers the best score. */
+// The best score is remembered on this device. Some browsers block storage,
+// so it is also kept here while the page is open.
+let bestSoFar = 0;
+
+function getBest() {
+  try { bestSoFar = Math.max(bestSoFar, Number(localStorage.getItem(BEST_KEY)) || 0); } catch {}
+  return bestSoFar;
+}
+
+function saveBest(points) {
+  bestSoFar = points;
+  try { localStorage.setItem(BEST_KEY, points); } catch {}
+}
+
+/** Counts up the score, lists where it came from and updates the best score. */
 function showScore(timeBonus) {
   const final = totalScore() + timeBonus;
   const rows = [
@@ -433,16 +451,15 @@ function showScore(timeBonus) {
     [`Mistakes (${mistakes})`, score.penalty ? `\u2212${score.penalty}` : "0"],
   ];
   $("score-sheet").innerHTML =
-    rows.map(([label, points]) => `<tr><td>${label}</td><td>${points}</td></tr>`).join("") +
-    `<tr class="total"><th>Score</th><td>${final}</td></tr>`;
+    rows.map(([label, points]) => `<tr><td>${label}</td><td>${points}</td></tr>`).join("");
 
-  let best = 0;
-  // Some browsers block storage.
-  try { best = Number(localStorage.getItem(BEST_KEY)) || 0; } catch {}
-  $("best").textContent = final > best ? "\u{1F3C6} New best score!" : `Best score: ${best}`;
-  if (final > best) {
-    try { localStorage.setItem(BEST_KEY, final); } catch {}
-  }
+  const beaten = final > getBest();
+  if (beaten) saveBest(final);
+  $("best").textContent = beaten
+    ? `\u{1F3C6} New best score: ${final}!`
+    : `\u{1F3C6} Best score so far: ${getBest()}`;
+  $("best").classList.toggle("new", beaten);
+  Effects.countUp($("final-score"), final, () => Sound.play("correct"));
 }
 
 /** scene is "win" or "lose". */
@@ -453,12 +470,16 @@ function showResult(scene, title, text) {
   $("panel-title").textContent = title;
   $("panel-text").textContent = text;
   $("play").textContent = scene === "win" ? "Play again" : "Try again";
-  $("badge").hidden = scene !== "win";
+  $("medal").hidden = scene !== "win";
+  $("panel").classList.toggle("won", scene === "win");
+  stage.classList.toggle("credited", scene === "win");
+  Effects.confetti(scene === "win");
   showScore(scene === "win" ? Math.floor(timeLeft) * SECOND_POINTS : 0);
 }
 
 function win() {
   saveBadge();
+  Sound.say("Super hero!");
   showResult("win", "Super Hero!",
     `You cleaned the house in ${Math.round(TIME_LIMIT - timeLeft)} seconds.`);
 }
@@ -506,6 +527,17 @@ onTap("to-home", showHome);
 onTap("quit", showHome);
 onTap("to-rooms", () => showRooms("The clock is paused. Choose a room."));
 onTap("sound", () => { Sound.toggle(); updateSoundButton(); });
+
+// Fetch the pictures early, so that no screen has to wait for them.
+const SCENES = [...ROOMS.map((room) => room.id), "home", "win", "lose"];
+const PICTURES = [
+  ...SCENES.flatMap((name) => [`${name}.webp`, `${name}-wide.webp`]),
+  ...ROOMS.flatMap((room) => room.items.map((item) => `${item.img}.webp`)),
+  "hero-happy.webp", "hero-sad.webp", "badge.webp",
+  "logo-lsgd.webp", "logo-nirmalam.webp", "logo-suchitwa.webp",
+];
+// Kept in a list so the browser holds on to them.
+const preloaded = PICTURES.map((file) => Object.assign(new Image(), { src: `assets/${file}` }));
 
 updateSoundButton();
 showHome();

@@ -406,7 +406,7 @@ body[data-room="bathroom"] { --tone: sepia(.06) saturate(.82); }
   z-index: 4;
 }
 
-.screen[hidden], #trophy[hidden], button[hidden] { display: none; }
+.screen[hidden], #trophy[hidden], #medal[hidden], #home-best[hidden], button[hidden] { display: none; }
 
 #panel { background: rgb(40 28 18 / .55); }
 #help, #rooms { background: rgb(40 28 18 / .35); }
@@ -562,7 +562,6 @@ button.room-card.clean { border-color: #5cbc45; background: #e9f9df; cursor: def
 #score-sheet { width: 100%; margin-top: 12px; border-collapse: collapse; font-size: 29px; }
 #score-sheet :is(th, td) { padding: 2px 8px; text-align: left; }
 #score-sheet td:last-child { text-align: right; font-weight: bold; font-variant-numeric: tabular-nums; }
-#score-sheet .total :is(th, td) { padding-top: 8px; border-top: 4px solid #3b2f25; font-size: 44px; }
 .scenic .message #best { margin-top: 4px; font-size: 28px; font-weight: bold; color: #1f7a24; }
 
 /* Shorter phones: a tighter score card, so the picture below it still shows. */
@@ -572,8 +571,97 @@ button.room-card.clean { border-color: #5cbc45; background: #e9f9df; cursor: def
 .short #panel h2 { margin-bottom: 0; font-size: 40px; }
 .short #panel #panel-text { font-size: 24px; line-height: 1.2; }
 .short #score-sheet { margin-top: 4px; font-size: 24px; line-height: 1.15; }
-.short #score-sheet .total :is(th, td) { padding-top: 2px; font-size: 34px; }
+.short #final-score { margin: 2px 0; font-size: 46px; }
+.short #medal { margin-bottom: 0; }
+.short #medal::before { width: 130px; height: 130px; }
 .short #panel #best { font-size: 24px; line-height: 1.2; }
+
+/* The celebration: a spinning badge, a big score and confetti. */
+#medal { position: relative; display: flex; justify-content: center; perspective: 600px; margin-bottom: 10px; }
+
+/* Rays of light turning behind the badge. */
+#medal::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 250px;
+  height: 250px;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: repeating-conic-gradient(rgb(255 190 0 / .7) 0 12deg, transparent 12deg 30deg);
+  -webkit-mask: radial-gradient(closest-side, #000 35%, transparent);
+  mask: radial-gradient(closest-side, #000 35%, transparent);
+  animation: turn 7s linear infinite;
+}
+
+.scenic #medal #badge { position: relative; margin: 0; height: 130px; animation: spin 2.4s linear infinite; }
+.short #panel #medal #badge { height: 76px; }
+
+#final-score { margin: 8px 0; font-size: 68px; font-weight: bold; line-height: 1.15; font-variant-numeric: tabular-nums; }
+
+.won h2 { color: #d9480f; animation: pop .7s ease-out; }
+
+.won #final-score {
+  display: inline-block;
+  padding: 0 48px;
+  border: 5px solid #3b2f25;
+  border-radius: 999px;
+  background: linear-gradient(#ffe98a, #ffc400);
+  animation: pulse 1.3s ease-in-out infinite;
+}
+
+.scenic .message #best.new { color: #d9480f; font-size: 32px; animation: pulse 1s ease-in-out infinite; }
+#home-best { margin: 16px 0 0; font-weight: bold; color: #1f7a24; }
+
+#confetti { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 5; }
+
+#confetti i {
+  position: absolute;
+  top: 0;
+  translate: 0 -60px;
+  animation: fall linear infinite;
+}
+
+@keyframes fall {
+  from { translate: 0 -60px; transform: rotate3d(1, 1, .6, 0deg); }
+  to { translate: var(--drift) var(--fall); transform: rotate3d(1, 1, .6, var(--turn)); }
+}
+
+@keyframes spin { to { transform: rotateY(360deg); } }
+@keyframes turn { to { rotate: 360deg; } }
+@keyframes pulse { 50% { scale: 1.08; } }
+
+@keyframes pop {
+  from { scale: .3; }
+  70% { scale: 1.18; }
+}
+
+/* The credits banner on the home and victory screens. */
+#credits {
+  position: absolute;
+  left: 24px;
+  right: 24px;
+  bottom: 16px;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 10px 16px;
+  border: 4px solid #3b2f25;
+  border-radius: 32px;
+  background: #fff; /* the logos are drawn for a white background */
+  z-index: 4;
+}
+
+.credited #credits { display: flex; }
+#credits > span { font-size: 22px; font-weight: bold; letter-spacing: 2px; text-transform: uppercase; color: #6b5d50; }
+#credits .logos { display: flex; align-items: center; justify-content: center; gap: 40px; }
+#credits img { height: 112px; width: auto; }
+#credits p { font-size: 26px; }
+
+/* The buttons move up to make room for the banner. */
+.credited .scenic .card { padding-bottom: 250px; }
 
 /* Wide layout for desktops and sideways phones. */
 .wide #backdrop { background-image: var(--wide); }
@@ -618,21 +706,39 @@ button.room-card.clean { border-color: #5cbc45; background: #e9f9df; cursor: def
 
 .wide .scenic .message { width: auto; padding: 0; border: 0; background: none; }
 .wide .scenic .card p { font-size: 32px; }
-.wide .scenic #badge { height: 105px; }
+.wide .scenic #medal #badge { height: 100px; }
+.wide #medal::before { width: 200px; height: 200px; }
+.wide #final-score { margin: 4px 0; font-size: 54px; }
+.wide .scenic .card .message #panel-text { font-size: 26px; }
 .wide #panel .card { gap: 16px; padding-block: 20px; }
-.wide #panel .buttons button { padding: 14px 34px; font-size: 38px; }
+.wide #panel .buttons button { padding: 12px 24px; font-size: 34px; }
 .wide #stage:is(.at-home, .result) #sound { top: 20px; }
 /* The home menu is on the right, so the sound button moves left. */
 .wide #stage.at-home:has(#help[hidden]) #sound { right: auto; left: 32px; }
 .wide #trophy strong { font-size: 30px; white-space: nowrap; }
 .wide #trophy img { height: 90px; }
 
+/* Wide screens: a long banner under the house, or a shorter one beside the child. */
+.wide .credited .scenic .card { padding-bottom: 20px; }
+.wide #credits { left: 20px; right: auto; flex-direction: row; gap: 22px; padding: 8px 24px; }
+.wide #credits > span { font-size: 18px; line-height: 1.3; width: 110px; }
+.wide #credits .logos { gap: 26px; }
+.wide #credits img { height: 96px; }
+.wide #credits p { width: 170px; font-size: 21px; line-height: 1.35; }
+.wide #credits strong { display: block; }
+
+.wide #stage.result #credits {
+  left: auto;
+  right: 20px;
+  width: 480px;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.wide #stage.result #credits > span, .wide #stage.result #credits p { width: auto; }
+.wide #stage.result #credits strong { display: inline; }
+
 @media (hover: hover) {
   button:hover { background: #256628; }
   button.secondary:hover, #sound:hover { background: #f3e9d8; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .item, .bin, #hero, .mess { transition: none; }
-  .bin.shake, #hero img, #puppy img, .smell svg, .fly i, .progress { animation: none !important; }
 }

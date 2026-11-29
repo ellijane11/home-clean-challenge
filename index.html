@@ -40,6 +40,7 @@
         <div class="message">
           <h1 class="title">Home Clean Challenge</h1>
           <p>Sort the waste and clean the house!</p>
+          <p id="home-best" hidden></p>
           <div id="trophy" hidden>
             <img src="assets/badge.webp" alt="">
             <strong>You are a Super Hero!</strong>
@@ -99,9 +100,12 @@
     <section id="panel" class="screen scenic" hidden>
       <div class="card">
         <div class="message">
-          <img id="badge" src="assets/badge.webp" alt="Super Hero badge" hidden>
+          <div id="medal" hidden>
+            <img id="badge" src="assets/badge.webp" alt="Super Hero badge">
+          </div>
           <h2 id="panel-title"></h2>
           <p id="panel-text"></p>
+          <div id="final-score" aria-label="Score"></div>
           <table id="score-sheet"></table>
           <p id="best"></p>
         </div>
@@ -112,6 +116,17 @@
       </div>
     </section>
 
+    <footer id="credits">
+      <span>Powered by</span>
+      <div class="logos">
+        <img src="assets/logo-lsgd.webp" alt="LSGD, Local Self Government Department">
+        <img src="assets/logo-nirmalam.webp" alt="Nirmalam">
+        <img src="assets/logo-suchitwa.webp" alt="Suchitwa Mission, Kollam">
+      </div>
+      <p>Developed by <strong>Shivaani &amp; Gopi</strong></p>
+    </footer>
+
+    <div id="confetti" aria-hidden="true"></div>
     <button id="sound" type="button"></button>
   </main>
   <script src="sound.js"></script>
