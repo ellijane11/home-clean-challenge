@@ -29,8 +29,28 @@ const Sound = (() => {
     if (context.state === "suspended") context.resume();
   }
 
+  /** A soft brushing noise, for sweeping and wiping. */
+  function swish() {
+    const length = 0.16;
+    const buffer = context.createBuffer(1, context.sampleRate * length, context.sampleRate);
+    const samples = buffer.getChannelData(0);
+    for (let i = 0; i < samples.length; i++) {
+      samples[i] = (Math.random() * 2 - 1) * Math.sin((Math.PI * i) / samples.length);
+    }
+    const source = context.createBufferSource();
+    const filter = context.createBiquadFilter();
+    const volume = context.createGain();
+    source.buffer = buffer;
+    filter.type = "bandpass";
+    filter.frequency.value = 2600;
+    volume.gain.value = 0.18;
+    source.connect(filter).connect(volume).connect(context.destination);
+    source.start();
+  }
+
   function play(name) {
     if (muted || !context) return;
+    if (name === "swish") return swish();
     for (const [pitch, start, length, shape = "triangle"] of TUNES[name]) {
       const tone = context.createOscillator();
       const volume = context.createGain();

@@ -1,9 +1,10 @@
-const SECONDS_PER_ROOM = 60; // the rooms share one timer
+const SECONDS_PER_ROOM = 100; // the rooms share one timer
 const PENALTY = 5;           // seconds lost for a wrong bin
 
 // Points
 const ITEM_POINTS = 10;      // for each item in the right bin
 const MISTAKE_POINTS = 5;    // lost for a wrong bin; the score stops at 0
+const CHORE_POINTS = 30;     // for each finished chore
 const SECOND_POINTS = 1;     // for each second left when the house is clean
 // Extra points for sorting soon after the last correct item (or entering the room).
 const SPEED_BONUSES = [{ within: 3, points: 10, word: "Super fast!" },
@@ -81,6 +82,29 @@ const PUPPY_SPOTS = [
 // What the puppy carries in.
 const PUPPY_RUBBISH = ["banana-peel", "apple-core", "crumpled-paper", "tin-can", "milk-carton", "chips-wrapper"];
 
+// The jobs each room needs once its waste is sorted, in order (see chores.js).
+// "why" is shown before the job starts, while the clock waits.
+const CHORES = {
+  kitchen: [
+    { id: "sweep", name: "Sweep the kitchen waste", icon: "broom",
+      why: "Food scraps attract flies, ants, cockroaches and rats. Put them in wet waste " +
+           "so they can become compost." },
+    { id: "dishes", name: "Wash the dishes", icon: "sponge",
+      why: "Germs grow on leftover food. Clean, dry dishes help keep your family healthy." },
+  ],
+  bedroom: [
+    { id: "bed", name: "Make the bed", icon: "teddy",
+      why: "Shaking and spreading the bedding clears crumbs and dust, and keeps your room tidy." },
+    { id: "books", name: "Arrange the books", icon: "book-4",
+      why: "Books on a shelf stay unbent, are easy to find and don't trip anyone." },
+  ],
+  bathroom: [
+    { id: "mirror", name: "Wipe the mirror", icon: "cloth",
+      why: "Wiping away splashes and moisture helps prevent stains and mould." },
+  ],
+};
+const CHORE_STEPS = 3; // a chore fills as much of the progress bar as 3 items
+
 const TIME_LIMIT = SECONDS_PER_ROOM * ROOMS.length;
 const BADGE_KEY = "home-clean-super-hero";
 const BEST_KEY = "home-clean-best-score";
@@ -101,13 +125,38 @@ let playing = false;
 // This game's points, and the seconds of play since the last correct item.
 let score, sinceDrop;
 
+// How many chores each room has finished, and how far the one on screen has got.
+let choresDone, choreShare = 0, doingChore = false;
+
 // Size of the room in the layout being shown.
 let wide, roomWidth, roomHeight;
 
 const itemsLeft = (index) => house[index].filter((item) => !item.done).length;
-const cleanShare = (items) => items.filter((item) => item.done).length / items.length;
+const choresIn = (index) => CHORES[ROOMS[index].id];
+const choresLeft = (index) => choresIn(index).length - choresDone[index];
+const roomClean = (index) => !itemsLeft(index) && !choresLeft(index);
+const plural = (count, word) => `${count} ${word}${count === 1 ? "" : "s"}`;
+
+/** Steps finished and steps needed in a room: each item is one, each chore a few. */
+function roomSteps(index) {
+  const chores = choresDone[index] + (doingChore && index === roomIndex ? choreShare : 0);
+  return [house[index].length - itemsLeft(index) + chores * CHORE_STEPS,
+          house[index].length + choresIn(index).length * CHORE_STEPS];
+}
+
+function roomShare(index) {
+  const [done, all] = roomSteps(index);
+  return done / all;
+}
+
+function houseShare() {
+  const [done, all] = ROOMS.map((room, index) => roomSteps(index))
+    .reduce(([a, b], [c, d]) => [a + c, b + d]);
+  return done / all;
+}
 const percent = (share) => Math.floor(share * 100);
-const totalScore = () => score.sorted * ITEM_POINTS + score.speed - score.penalty;
+const totalScore = () => score.sorted * ITEM_POINTS + score.speed +
+  score.chores * CHORE_POINTS - score.penalty;
 const clockText = (seconds) => {
   const whole = Math.ceil(seconds);
   return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, "0")}`;
@@ -136,6 +185,7 @@ function fit() {
   stage.style.setProperty("--scale", scale);
   document.querySelectorAll(".item").forEach((el) => resetItem(el, el.item));
   Effects.reposition();
+  Chores.layout();
   if (wide !== wasWide) Puppy.remove();
 }
 addEventListener("resize", fit);
@@ -168,9 +218,11 @@ function setBar(id, share, label) {
 function updateHud() {
   $("timer").textContent = clockText(timeLeft);
   $("timer").classList.toggle("low", timeLeft <= 10);
-  const share = cleanShare(house[roomIndex]);
+  const share = roomShare(roomIndex);
+  const todo = !doingChore ? `${itemsLeft(roomIndex)} left`
+    : choresLeft(roomIndex) ? plural(choresLeft(roomIndex), "chore") : "all done";
   $("score").textContent = `\u2605 ${totalScore()}`;
-  setBar("room-progress", share, `${percent(share)}% clean \u00b7 ${itemsLeft(roomIndex)} left`);
+  setBar("room-progress", share, `${percent(share)}% clean \u00b7 ${todo}`);
   // The room looks dingy until it is tidied.
   $("grime").style.opacity = 1 - share;
 }
@@ -187,7 +239,7 @@ function tick() {
   const passed = Math.min(0.5, (now - lastUpdate) / 1000);
   lastUpdate = now;
   sinceDrop += passed;
-  Puppy.update(passed);
+  if (!doingChore) Puppy.update(passed);
 }
 
 function makeItem(item) {
@@ -244,8 +296,16 @@ function makeItem(item) {
       Effects.points(dropped.x, dropped.y, `+${earned}`, "good");
       Sound.play("correct");
       updateHud();
-      if (itemsLeft(roomIndex) === 0) return roomCleared();
       const cheer = bonus?.word ?? pick(CHEERS);
+      if (itemsLeft(roomIndex) === 0) {
+        // A moment to see the last points, then the first chore.
+        stopClock();
+        Puppy.remove();
+        Effects.hero("happy", `${cheer} All sorted!`, 1200);
+        Sound.say("All sorted!");
+        pending = setTimeout(showWhy, 1200);
+        return;
+      }
       Effects.hero("happy", `${cheer} ${BIN_NAMES[item.bin]} waste!`, 1800);
       Sound.say(cheer);
     } else {
@@ -330,9 +390,62 @@ function showScreen(name) {
   Effects.confetti(false);
 }
 
+function startClock() {
+  stopClock();
+  lastUpdate = Date.now();
+  endsAt = lastUpdate + timeLeft * 1000;
+  playing = true;
+  ticker = setInterval(tick, 100);
+}
+
 function stopClock() {
   playing = false;
   clearInterval(ticker);
+}
+
+/** Explains why the room's next chore matters. The clock waits. */
+function showWhy() {
+  const chore = choresIn(roomIndex)[choresDone[roomIndex]];
+  stopClock();
+  Puppy.remove();
+  Effects.reset();
+  Chores.stop();
+  doingChore = true;
+  choreShare = 0;
+  stage.classList.add("chore");
+  updateHud();
+  $("why-icon").src = `assets/${chore.icon}.webp`;
+  $("why-title").textContent = chore.name;
+  $("why-text").textContent = chore.why;
+  $("why").hidden = false;
+  Sound.say(chore.name);
+}
+
+/** Starts the chore that has just been explained, and the clock again. */
+function startChore() {
+  const chore = choresIn(roomIndex)[choresDone[roomIndex]];
+  $("why").hidden = true;
+  startClock();
+  Chores.start(chore.id, {
+    progress(share) {
+      choreShare = share;
+      updateHud();
+    },
+    done() {
+      tick(); // the time may have run out since the last tick
+      if (!playing) return;
+      choresDone[roomIndex] += 1;
+      choreShare = 0;
+      score.chores += 1;
+      updateHud();
+      Effects.points(roomWidth / 2, roomHeight * 0.6, `+${CHORE_POINTS}`, "good");
+      if (!choresLeft(roomIndex)) return roomCleared();
+      stopClock();
+      Sound.play("room");
+      Effects.hero("happy", "Brilliant! One more job here.", 1500);
+      pending = setTimeout(showWhy, 1500);
+    },
+  });
 }
 
 /** Stops play and clears away everything in the room. */
@@ -340,6 +453,10 @@ function leaveRoom() {
   stopClock();
   Puppy.remove();
   Effects.reset();
+  Chores.stop();
+  $("why").hidden = true;
+  doingChore = false;
+  stage.classList.remove("chore");
   $("items").replaceChildren();
 }
 
@@ -357,22 +474,27 @@ function startGame() {
   house = ROOMS.map((room) => room.items.map((item) => ({ ...item, done: false })));
   timeLeft = TIME_LIMIT;
   mistakes = 0;
-  score = { sorted: 0, fast: 0, speed: 0, penalty: 0 };
+  score = { sorted: 0, fast: 0, speed: 0, penalty: 0, chores: 0 };
+  choresDone = ROOMS.map(() => 0);
   Puppy.newGame();
   showRooms("Which room will you clean first?");
 }
 
 function makeRoomCard(room, index) {
   const left = itemsLeft(index);
+  const clean = roomClean(index);
+  const status = clean ? "\u2728 Sparkling clean"
+    : left ? `${left} items + ${plural(choresLeft(index), "chore")}`
+    : `${plural(choresLeft(index), "chore")} left`;
   const card = document.createElement("button");
   card.type = "button";
-  card.className = left ? "room-card" : "room-card clean";
-  card.disabled = !left;
+  card.className = clean ? "room-card clean" : "room-card";
+  card.disabled = clean;
   card.innerHTML =
     `<img src="assets/${room.id}-wide.webp" alt="">` +
     `<span><strong>${room.name}</strong>` +
-    `<small>${left ? `${left} items to clean` : "✨ Sparkling clean"}</small>` +
-    `<span class="mini"><i style="width: ${percent(cleanShare(house[index]))}%"></i></span></span>`;
+    `<small>${status}</small>` +
+    `<span class="mini"><i style="width: ${percent(roomShare(index))}%"></i></span></span>`;
   card.addEventListener("click", () => {
     Sound.unlock();
     Sound.play("tap");
@@ -385,7 +507,7 @@ function makeRoomCard(room, index) {
 function showRooms(note) {
   leaveRoom();
   document.body.dataset.room = "home";
-  const share = cleanShare(house.flat());
+  const share = houseShare();
   $("rooms-time").textContent = clockText(timeLeft);
   $("rooms-score").textContent = `\u2605 ${totalScore()}`;
   $("rooms-note").textContent = note;
@@ -404,12 +526,10 @@ function enterRoom(index) {
   $("room").textContent = room.name;
   house[index].filter((item) => !item.done).forEach(addToRoom);
   Puppy.enterRoom();
-  lastUpdate = Date.now();
-  endsAt = lastUpdate + timeLeft * 1000;
-  playing = true;
   sinceDrop = 0;
+  if (!itemsLeft(index)) return showWhy();
+  startClock();
   updateHud();
-  ticker = setInterval(tick, 100);
   Effects.hero("happy", `Let's clean the ${room.name.toLowerCase()}!`, 1800);
 }
 
@@ -418,7 +538,7 @@ function roomCleared() {
   Puppy.remove();
   $("to-rooms").disabled = true;
   const { name } = ROOMS[roomIndex];
-  const finished = ROOMS.every((room, index) => itemsLeft(index) === 0);
+  const finished = ROOMS.every((room, index) => roomClean(index));
   Effects.celebrate();
   Effects.hero("happy", `Wow! The ${name.toLowerCase()} is sparkling!`, 2600);
   Sound.play(finished ? "win" : "room");
@@ -447,6 +567,7 @@ function showScore(timeBonus) {
   const rows = [
     [`Items sorted (${score.sorted})`, `+${score.sorted * ITEM_POINTS}`],
     [`Speed bonus (${score.fast} fast)`, `+${score.speed}`],
+    [`Chores done (${score.chores})`, `+${score.chores * CHORE_POINTS}`],
     [`Time bonus (${Math.floor(timeLeft)}s left)`, `+${timeBonus}`],
     [`Mistakes (${mistakes})`, score.penalty ? `\u2212${score.penalty}` : "0"],
   ];
@@ -485,7 +606,7 @@ function win() {
 }
 
 function timeUp() {
-  const share = cleanShare(house.flat());
+  const share = houseShare();
   Sound.play("timeUp");
   showResult("lose", "Time's up!", `The house is ${percent(share)}% clean.`);
 }
@@ -500,8 +621,8 @@ function hasBadge() {
 }
 
 $("rules").textContent =
-  `Clean ${ROOMS.length} rooms in ${TIME_LIMIT / 60} minutes. Sort fast for bonus points! ` +
-  `A wrong bin costs ${MISTAKE_POINTS} points and ${PENALTY} seconds. Shoo the puppy!`;
+  `Sort the waste, then do each room's chores. You have ${TIME_LIMIT / 60} minutes. ` +
+  `A wrong bin costs ${MISTAKE_POINTS} points and ${PENALTY} seconds.`;
 
 function updateSoundButton() {
   const muted = Sound.isMuted();
@@ -526,6 +647,8 @@ onTap("play", startGame);
 onTap("to-home", showHome);
 onTap("quit", showHome);
 onTap("to-rooms", () => showRooms("The clock is paused. Choose a room."));
+onTap("why-start", startChore);
+onTap("why-back", () => showRooms("The clock is paused. Choose a room."));
 onTap("sound", () => { Sound.toggle(); updateSoundButton(); });
 
 // Fetch the pictures early, so that no screen has to wait for them.
@@ -535,6 +658,11 @@ const PICTURES = [
   ...ROOMS.flatMap((room) => room.items.map((item) => `${item.img}.webp`)),
   "hero-happy.webp", "hero-sad.webp", "badge.webp",
   "logo-lsgd.webp", "logo-nirmalam.webp", "logo-suchitwa.webp",
+  ...["broom", "dustpan", "sponge", "cloth", "foam", "sink", "bed-bare", "bookshelf", "mirror",
+      "reflection", "fog", "blanket-messy", "blanket-neat", "pillow-messy-1", "pillow-messy-2",
+      "pillow-neat-1", "pillow-neat-2", "teddy"].map((name) => `${name}.webp`),
+  ...[1, 2, 3, 4, 5, 6].flatMap((n) => [`waste-${n}.webp`, `book-${n}.webp`]),
+  ...["plate", "bowl", "tumbler", "pan"].flatMap((n) => [`${n}-dirty.webp`, `${n}-clean.webp`]),
 ];
 // Kept in a list so the browser holds on to them.
 const preloaded = PICTURES.map((file) => Object.assign(new Image(), { src: `assets/${file}` }));

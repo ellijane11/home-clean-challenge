@@ -407,11 +407,13 @@ body[data-room="bathroom"] { --tone: sepia(.06) saturate(.82); }
 }
 
 .screen[hidden], #trophy[hidden], #medal[hidden], #home-best[hidden], button[hidden] { display: none; }
+#why[hidden] { display: none; }
 
 #panel { background: rgb(40 28 18 / .55); }
 #help, #rooms { background: rgb(40 28 18 / .35); }
 
-#stage:is(.at-home, .result) :is(#grime, #hud, #bar-row, #hero, #items, #bins) { visibility: hidden; }
+#stage:is(.at-home, .result) :is(#grime, #hud, #bar-row, #hero, #items, #chore, #bins) { visibility: hidden; }
+#stage.chore #bins { visibility: hidden; }
 #stage:is(.at-home, .result) #sound { top: 12px; }
 
 .menu { width: 700px; }
@@ -663,6 +665,184 @@ button.room-card.clean { border-color: #5cbc45; background: #e9f9df; cursor: def
 /* The buttons move up to make room for the banner. */
 .credited .scenic .card { padding-bottom: 250px; }
 
+/* The clock, progress bar and Rooms button stay on top of a close-up chore. */
+#hud, #bar-row { z-index: 3; }
+
+/* The card that explains a chore before it starts. */
+#why { background: rgb(40 28 18 / .45); }
+#why .card { width: 660px; }
+#why-icon { height: 190px; max-width: 320px; object-fit: contain; margin-bottom: 20px; }
+#why h2 { margin-bottom: 16px; font-size: 50px; }
+#why strong { display: block; margin-bottom: 8px; font-size: 30px; color: #1f7a24; text-transform: uppercase; letter-spacing: 2px; }
+
+/* Chores. The layer lines up with the room, like the items. */
+#chore {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  display: none;
+  width: 100%;
+  height: 1376px;
+  pointer-events: none;
+  z-index: 2;
+}
+
+#chore.show { display: block; }
+#chore * { touch-action: none; }
+#chore img { -webkit-user-drag: none; }
+
+.hint {
+  position: absolute;
+  left: 50%;
+  top: 1245px;
+  translate: -50% -50%;
+  width: max-content;
+  max-width: 700px;
+  padding: 14px 32px;
+  border: 4px solid #3b2f25;
+  border-radius: 40px;
+  background: #fff;
+  font-size: 32px;
+  font-weight: bold;
+  text-align: center;
+  z-index: 10;
+}
+
+#chore.sweep .hint { top: 340px; }
+#chore.finished .hint, #chore.finished .broom { display: none; }
+
+/* Sweeping happens on the kitchen floor itself. */
+.sweep-surface { position: absolute; inset: 760px 0 0; pointer-events: auto; cursor: grab; }
+
+.heap {
+  position: absolute;
+  width: 170px;
+  translate: -50% -50%;
+  filter: drop-shadow(0 6px 5px rgb(55 32 12 / .35));
+  pointer-events: none;
+  transition: left .12s linear, top .12s linear, width .4s;
+}
+
+.broom {
+  position: absolute;
+  width: 140px;
+  translate: -50% -90%;
+  transform-origin: 50% 90%;
+  filter: drop-shadow(0 12px 8px rgb(55 32 12 / .35));
+  pointer-events: none;
+  z-index: 4;
+}
+
+.broom.waiting { animation: beckon 1s ease-in-out infinite alternate; }
+@keyframes beckon { from { transform: translateX(-50px) rotate(-10deg); } to { transform: translateX(50px) rotate(10deg); } }
+
+.pan {
+  position: absolute;
+  width: 240px;
+  translate: -50% -50%;
+  transition: left .35s, top .35s, rotate .4s;
+  z-index: 2;
+}
+
+.pan > img { display: block; width: 100%; filter: drop-shadow(0 10px 8px rgb(55 32 12 / .35)); }
+.pan .heap.caught { width: 34%; transition: left .3s, top .3s, width .4s, translate .6s, opacity .6s; }
+.pan.ready { pointer-events: auto; cursor: grab; animation: nudge .8s ease-in-out infinite alternate; }
+.pan.held { transition: none; animation: none; }
+.pan.tip { rotate: -50deg; animation: none; pointer-events: none; }
+.pan.tip .heap { translate: -180% 60%; opacity: 0; }
+@keyframes nudge { to { transform: translateY(-14px); } }
+
+.sweep-bin { position: absolute; width: 190px; translate: -50% -50%; display: none; }
+.sweep-bin.show { display: block; animation: pop .5s ease-out; }
+
+/* Close-up chores: a picture in the middle, with the room dimmed behind it. */
+.shade { position: absolute; inset: -500px 0 0; background: rgb(40 28 18 / .55); pointer-events: auto; }
+
+.closeup {
+  position: absolute;
+  left: 50%;
+  top: 440px;
+  width: 720px;
+  height: 720px;
+  translate: -50% 0;
+  overflow: hidden;
+  border: 8px solid #3b2f25;
+  border-radius: 36px;
+  box-shadow: 0 24px 40px rgb(0 0 0 / .4);
+  pointer-events: auto;
+}
+
+.closeup > * { position: absolute; translate: -50% -50%; pointer-events: none; }
+.closeup > .backdrop-art { inset: 0; width: 100%; height: 100%; translate: none; }
+
+/* Washing up */
+#chore.dishes .closeup { cursor: grab; }
+.dish { transition: left .45s, top .45s, scale .45s, opacity .4s; }
+.dish.arriving { opacity: 0; scale: .6; }
+.dish.rinsing { filter: brightness(1.08); }
+.dish.racked { scale: .4; }
+.foam { animation: pop .35s ease-out; transition: left .45s, top .45s, opacity .4s; }
+.foam.gone { opacity: 0; }
+.sponge { width: 19%; filter: drop-shadow(0 10px 8px rgb(0 0 0 / .35)); }
+.sponge.waiting { animation: beckon 1s ease-in-out infinite alternate; }
+
+/* Making the bed */
+.guide-spot { border: 5px dashed #8a7a63; border-radius: 24px; }
+.guide-spot.blanket { width: 34%; height: 48%; }
+.guide-spot.pillow { width: 15%; height: 14%; }
+.guide-spot.teddy { width: 14%; height: 14%; border-radius: 50%; z-index: 1; }
+
+.closeup > .bedding {
+  pointer-events: auto;
+  cursor: grab;
+  filter: drop-shadow(0 10px 8px rgb(0 0 0 / .3));
+  transition: left .25s, top .25s, rotate .25s;
+}
+
+.closeup > .bedding.held { cursor: grabbing; transition: none; scale: 1.08; z-index: 9 !important; }
+.closeup > .bedding.placed { cursor: default; filter: drop-shadow(0 3px 3px rgb(0 0 0 / .2)); animation: pop .45s ease-out; }
+
+/* Arranging books */
+.closeup > .book {
+  pointer-events: auto;
+  cursor: grab;
+  filter: drop-shadow(0 6px 5px rgb(0 0 0 / .3));
+  transition: left .3s, top .3s;
+}
+
+.closeup > .book.held { cursor: grabbing; transition: none; scale: 1.08; z-index: 5; }
+.closeup > .book.right { filter: drop-shadow(0 0 7px #49b83a) drop-shadow(0 0 14px #8be070); }
+
+.closeup > .arrow {
+  left: 50%;
+  top: 86%;
+  padding: 8px 30px;
+  border-radius: 999px;
+  background: #3b2f25;
+  color: #fff;
+  font-size: 34px;
+  font-weight: bold;
+  white-space: nowrap;
+}
+
+/* Wiping the mirror: the glass lies over the one in the picture. */
+.closeup > .glass {
+  left: 50%;
+  top: 49.9%;
+  width: 76.2%;
+  height: 76.2%;
+  overflow: hidden;
+  border-radius: 50%;
+  pointer-events: auto;
+}
+
+.glass img, .glass canvas { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 50%; }
+.glass img { object-fit: cover; }
+.glass canvas { cursor: grab; transition: opacity .6s; }
+.glass canvas.gone { opacity: 0; pointer-events: none; }
+.cloth { width: 24%; filter: drop-shadow(0 10px 8px rgb(0 0 0 / .35)); }
+.cloth.waiting { animation: beckon 1s ease-in-out infinite alternate; }
+
 /* Wide layout for desktops and sideways phones. */
 .wide #backdrop { background-image: var(--wide); }
 .wide #stage { width: 1376px; background-image: var(--wide); background-size: 1376px 960px; }
@@ -670,6 +850,20 @@ button.room-card.clean { border-color: #5cbc45; background: #e9f9df; cursor: def
 
 .wide #hud { inset: 20px 32px auto; }
 .wide #bar-row { top: 108px; }
+.wide #chore { height: 768px; }
+.wide .sweep-surface { inset: 430px 0 0; }
+.wide .heap { width: 120px; }
+.wide .broom { width: 100px; }
+.wide .pan { width: 180px; }
+.wide .sweep-bin { width: 125px; }
+.wide .shade { inset: -200px 0 0; }
+.wide .closeup { top: 178px; width: 540px; height: 540px; }
+.wide .closeup > .arrow { font-size: 26px; }
+.wide .hint { top: 743px; max-width: 900px; font-size: 26px; padding: 6px 28px; }
+.wide #chore.sweep .hint { top: 195px; }
+.wide #why .card { width: 900px; padding: 28px 44px; }
+.wide #why-icon { height: 140px; margin-bottom: 10px; }
+.wide #why .card p { margin-bottom: 24px; }
 .wide #hero { top: 190px; right: auto; }
 .wide #hero img { width: 130px; height: 130px; }
 .wide #hero p { max-width: 440px; font-size: 28px; }
