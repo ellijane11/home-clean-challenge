@@ -1,6 +1,14 @@
 const SECONDS_PER_ROOM = 60; // the rooms share one timer
 const PENALTY = 5;           // seconds lost for a wrong bin
 
+// Points
+const ITEM_POINTS = 10;      // for each item in the right bin
+const MISTAKE_POINTS = 5;    // lost for a wrong bin; the score stops at 0
+const SECOND_POINTS = 1;     // for each second left when the house is clean
+// Extra points for sorting soon after the last correct item (or entering the room).
+const SPEED_BONUSES = [{ within: 3, points: 10, word: "Super fast!" },
+                       { within: 6, points: 5, word: "Quick!" }];
+
 // Rooms are played in this order. Each room needs assets/<id>.webp (tall)
 // and assets/<id>-wide.webp (wide).
 // x, y are an item's centre in the tall room; wx, wy in the wide room.
@@ -75,6 +83,7 @@ const PUPPY_RUBBISH = ["banana-peel", "apple-core", "crumpled-paper", "tin-can",
 
 const TIME_LIMIT = SECONDS_PER_ROOM * ROOMS.length;
 const BADGE_KEY = "home-clean-super-hero";
+const BEST_KEY = "home-clean-best-score";
 const BIN_NAMES = { wet: "Wet", dry: "Dry", sanitary: "Sanitary", special: "Special" };
 
 const CHEERS = ["Yay!", "Great!", "Awesome!", "Super!"];
@@ -89,12 +98,16 @@ const pick = (list) => list[Math.floor(Math.random() * list.length)];
 let house, roomIndex, timeLeft, mistakes, endsAt, lastTick, lastUpdate, ticker, pending;
 let playing = false;
 
+// This game's points, and the seconds of play since the last correct item.
+let score, sinceDrop;
+
 // Size of the room in the layout being shown.
 let wide, roomWidth, roomHeight;
 
 const itemsLeft = (index) => house[index].filter((item) => !item.done).length;
 const cleanShare = (items) => items.filter((item) => item.done).length / items.length;
 const percent = (share) => Math.floor(share * 100);
+const totalScore = () => score.sorted * ITEM_POINTS + score.speed - score.penalty;
 const clockText = (seconds) => {
   const whole = Math.ceil(seconds);
   return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, "0")}`;
@@ -117,7 +130,9 @@ function fit() {
   [roomWidth, roomHeight, maxHeight] = wide ? [1376, 768, 960] : [768, 1376, 1800];
   const scale = Math.min(clientWidth / roomWidth, clientHeight / roomHeight);
   document.body.classList.toggle("wide", wide);
-  stage.style.height = `${Math.min(maxHeight, clientHeight / scale)}px`;
+  const height = Math.min(maxHeight, clientHeight / scale);
+  stage.style.height = `${height}px`;
+  stage.classList.toggle("short", !wide && height < 1500); // less room for menus
   stage.style.setProperty("--scale", scale);
   document.querySelectorAll(".item").forEach((el) => resetItem(el, el.item));
   Effects.reposition();
@@ -154,8 +169,8 @@ function updateHud() {
   $("timer").textContent = clockText(timeLeft);
   $("timer").classList.toggle("low", timeLeft <= 10);
   const share = cleanShare(house[roomIndex]);
-  $("left").textContent = `${itemsLeft(roomIndex)} left`;
-  setBar("room-progress", share, `${percent(share)}% clean`);
+  $("score").textContent = `\u2605 ${totalScore()}`;
+  setBar("room-progress", share, `${percent(share)}% clean \u00b7 ${itemsLeft(roomIndex)} left`);
   // The room looks dingy until it is tidied.
   $("grime").style.opacity = 1 - share;
 }
@@ -169,8 +184,10 @@ function tick() {
   const second = Math.ceil(timeLeft);
   if (second <= 10 && second !== lastTick) Sound.play("tick");
   lastTick = second;
-  Puppy.update(Math.min(0.5, (now - lastUpdate) / 1000));
+  const passed = Math.min(0.5, (now - lastUpdate) / 1000);
   lastUpdate = now;
+  sinceDrop += passed;
+  Puppy.update(passed);
 }
 
 function makeItem(item) {
@@ -210,6 +227,7 @@ function makeItem(item) {
     clearOver();
     if (playing) tick(); // the time may have run out since the last tick
     if (!playing || !target) return resetItem(el, item);
+    const dropped = toRoom(event); // where the points pop up
 
     if (target.dataset.bin === item.bin) {
       el.classList.remove("dragging");
@@ -217,15 +235,25 @@ function makeItem(item) {
       item.done = true;
       Effects.clearMess(item);
       Effects.sparkle(wide ? item.wx : item.x, wide ? item.wy : item.y, 7, 80);
+      const bonus = SPEED_BONUSES.find((speed) => sinceDrop <= speed.within);
+      const earned = ITEM_POINTS + (bonus?.points ?? 0);
+      sinceDrop = 0;
+      score.sorted += 1;
+      score.speed += bonus?.points ?? 0;
+      score.fast += bonus ? 1 : 0;
+      Effects.points(dropped.x, dropped.y, `+${earned}`, "good");
       Sound.play("correct");
       updateHud();
       if (itemsLeft(roomIndex) === 0) return roomCleared();
-      const cheer = pick(CHEERS);
+      const cheer = bonus?.word ?? pick(CHEERS);
       Effects.hero("happy", `${cheer} ${BIN_NAMES[item.bin]} waste!`, 1800);
       Sound.say(cheer);
     } else {
       mistakes += 1;
       endsAt -= PENALTY * 1000;
+      const lost = Math.min(MISTAKE_POINTS, totalScore());
+      score.penalty += lost;
+      Effects.points(dropped.x, dropped.y, lost ? `-${lost}` : `-${PENALTY}s`, "bad");
       target.classList.remove("shake");
       void target.offsetWidth; // restarts the animation
       target.classList.add("shake");
@@ -233,7 +261,9 @@ function makeItem(item) {
       const groan = pick(GROANS);
       Sound.play("wrong");
       Sound.say(groan);
-      Effects.hero("sad", `${groan} ${item.tip} (-${PENALTY}s)`, 3200);
+      const cost = lost ? `-${lost} points, -${PENALTY}s` : `-${PENALTY}s`;
+      Effects.hero("sad", `${groan} ${item.tip} (${cost})`, 3200);
+      updateHud();
       tick();
     }
   });
@@ -323,6 +353,7 @@ function startGame() {
   house = ROOMS.map((room) => room.items.map((item) => ({ ...item, done: false })));
   timeLeft = TIME_LIMIT;
   mistakes = 0;
+  score = { sorted: 0, fast: 0, speed: 0, penalty: 0 };
   Puppy.newGame();
   showRooms("Which room will you clean first?");
 }
@@ -352,6 +383,7 @@ function showRooms(note) {
   document.body.dataset.room = "home";
   const share = cleanShare(house.flat());
   $("rooms-time").textContent = clockText(timeLeft);
+  $("rooms-score").textContent = `\u2605 ${totalScore()}`;
   $("rooms-note").textContent = note;
   setBar("house-progress", share, `House ${percent(share)}% clean`);
   $("room-list").replaceChildren(...ROOMS.map(makeRoomCard));
@@ -371,6 +403,7 @@ function enterRoom(index) {
   lastUpdate = Date.now();
   endsAt = lastUpdate + timeLeft * 1000;
   playing = true;
+  sinceDrop = 0;
   updateHud();
   ticker = setInterval(tick, 100);
   Effects.hero("happy", `Let's clean the ${room.name.toLowerCase()}!`, 1800);
@@ -390,25 +423,50 @@ function roomCleared() {
     () => (finished ? win() : showRooms(`${name} clean! Choose the next room.`)), 2600);
 }
 
+/** Lists where the points came from and remembers the best score. */
+function showScore(timeBonus) {
+  const final = totalScore() + timeBonus;
+  const rows = [
+    [`Items sorted (${score.sorted})`, `+${score.sorted * ITEM_POINTS}`],
+    [`Speed bonus (${score.fast} fast)`, `+${score.speed}`],
+    [`Time bonus (${Math.floor(timeLeft)}s left)`, `+${timeBonus}`],
+    [`Mistakes (${mistakes})`, score.penalty ? `\u2212${score.penalty}` : "0"],
+  ];
+  $("score-sheet").innerHTML =
+    rows.map(([label, points]) => `<tr><td>${label}</td><td>${points}</td></tr>`).join("") +
+    `<tr class="total"><th>Score</th><td>${final}</td></tr>`;
+
+  let best = 0;
+  // Some browsers block storage.
+  try { best = Number(localStorage.getItem(BEST_KEY)) || 0; } catch {}
+  $("best").textContent = final > best ? "\u{1F3C6} New best score!" : `Best score: ${best}`;
+  if (final > best) {
+    try { localStorage.setItem(BEST_KEY, final); } catch {}
+  }
+}
+
+/** scene is "win" or "lose". */
 function showResult(scene, title, text) {
   leaveRoom();
   showScreen("result");
   document.body.dataset.room = scene;
   $("panel-title").textContent = title;
   $("panel-text").textContent = text;
+  $("play").textContent = scene === "win" ? "Play again" : "Try again";
   $("badge").hidden = scene !== "win";
+  showScore(scene === "win" ? Math.floor(timeLeft) * SECOND_POINTS : 0);
 }
 
 function win() {
   saveBadge();
   showResult("win", "Super Hero!",
-    `You cleaned the whole house.\nTime used: ${Math.round(TIME_LIMIT - timeLeft)} seconds\nMistakes: ${mistakes}`);
+    `You cleaned the house in ${Math.round(TIME_LIMIT - timeLeft)} seconds.`);
 }
 
 function timeUp() {
   const share = cleanShare(house.flat());
   Sound.play("timeUp");
-  showResult("lose", "Time's up!", `House: ${percent(share)}% clean\nMistakes: ${mistakes}`);
+  showResult("lose", "Time's up!", `The house is ${percent(share)}% clean.`);
 }
 
 // The badge is remembered on this device. Some browsers block storage.
@@ -421,8 +479,8 @@ function hasBadge() {
 }
 
 $("rules").textContent =
-  `Pick a room and drag each item into the right bin. Clean ${ROOMS.length} rooms in ` +
-  `${TIME_LIMIT / 60} minutes. A wrong bin costs ${PENALTY} seconds. Tap the puppy to shoo it away!`;
+  `Clean ${ROOMS.length} rooms in ${TIME_LIMIT / 60} minutes. Sort fast for bonus points! ` +
+  `A wrong bin costs ${MISTAKE_POINTS} points and ${PENALTY} seconds. Shoo the puppy!`;
 
 function updateSoundButton() {
   const muted = Sound.isMuted();

@@ -13,7 +13,7 @@
     <div id="hud">
       <div class="chip" id="timer">3:00</div>
       <h1 id="room">Kitchen</h1>
-      <div class="chip" id="left"></div>
+      <div class="chip" id="score" aria-label="Score"></div>
     </div>
 
     <div id="bar-row">
@@ -86,6 +86,7 @@
         <h2>Choose a room</h2>
         <div class="status">
           <div class="chip" id="rooms-time"></div>
+          <div class="chip" id="rooms-score" aria-label="Score"></div>
           <div class="progress" id="house-progress" role="progressbar" aria-label="House cleaned"
                aria-valuemin="0" aria-valuemax="100"><i></i><span></span></div>
         </div>
@@ -95,12 +96,14 @@
       </div>
     </section>
 
-    <section id="panel" class="screen" hidden>
+    <section id="panel" class="screen scenic" hidden>
       <div class="card">
         <div class="message">
           <img id="badge" src="assets/badge.webp" alt="Super Hero badge" hidden>
           <h2 id="panel-title"></h2>
           <p id="panel-text"></p>
+          <table id="score-sheet"></table>
+          <p id="best"></p>
         </div>
         <div class="buttons">
           <button id="to-home" class="secondary" type="button">Home</button>

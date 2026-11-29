@@ -53,6 +53,17 @@ const Effects = (() => {
     }
   }
 
+  /** Points that float up from where an item was dropped. kind is "good" or "bad". */
+  function points(x, y, text, kind) {
+    const label = document.createElement("span");
+    label.className = `points ${kind}`;
+    label.textContent = text;
+    label.style.left = `${x}px`;
+    label.style.top = `${y - 60}px`;
+    $("items").append(label);
+    setTimeout(() => label.remove(), 1200);
+  }
+
   /** Sparkles all over a room that has just been cleaned. */
   function celebrate() {
     for (let i = 0; i < 9; i++) {
@@ -80,5 +91,5 @@ const Effects = (() => {
     $("hero").className = "";
   }
 
-  return { addMess, clearMess, reposition, sparkle, celebrate, hero, reset };
+  return { addMess, clearMess, reposition, sparkle, points, celebrate, hero, reset };
 })();
